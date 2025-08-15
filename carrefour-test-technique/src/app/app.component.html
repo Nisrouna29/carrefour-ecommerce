@@ -1,0 +1,22 @@
+<div class="min-h-screen bg-gray-50">
+  <app-header (cartToggle)="toggleCart()">
+  </app-header>
+
+  <main class="container mx-auto px-4 py-8">
+    <div class="flex flex-col lg:flex-row gap-8">
+      <!-- Product List - Always visible, but takes full width when cart is closed -->
+      <div class="flex-1" [class.hidden-force-screen]="showCart()">
+        <app-product-list></app-product-list>
+      </div>
+
+      <!-- Shopping Cart Sidebar -->
+      <div class="lg:w-96" [class.hidden]="!showCart()" [class.block]="showCart()">
+        <app-shopping-cart> </app-shopping-cart>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Snackbar for notifications -->
+  <app-snackbar></app-snackbar>
+</div>

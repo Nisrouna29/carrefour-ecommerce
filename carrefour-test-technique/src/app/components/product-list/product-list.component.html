@@ -1,0 +1,314 @@
+<div class="space-y-6" role="main" aria-label="Product List">
+  <!-- Modern Beautiful Compact Search and Filter Section -->
+  <div class="bg-white rounded-3xl shadow-xl border border-gray-50 p-6 lg:p-8" role="search" aria-label="Product search and filters">
+    <!-- Elegant Header Section -->
+    <div class="text-center mb-8">
+      <h2 class="text-3xl lg:text-4xl font-bold text-gray-900 mb-3 tracking-tight">
+        Discover Amazing Products
+      </h2>
+      <p class="text-gray-600 text-lg max-w-2xl mx-auto leading-relaxed">
+        Find exactly what you're looking for with our intelligent search and powerful filters
+      </p>
+    </div>
+
+    <!-- Modern Compact Search Input Section -->
+    <div class="mb-8">
+      <div class="relative max-w-2xl mx-auto group">
+        <!-- Search Icon with Subtle Background -->
+        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none z-10">
+          <div class="p-2 bg-blue-50 rounded-lg">
+            <svg class="h-5 w-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Beautiful Compact Search Input -->
+        <input
+          #searchInput
+          id="searchInput"
+          type="text"
+          [(ngModel)]="filterState().searchTerm"
+          (input)="onSearchInput($event)"
+          placeholder="Search by name, description, or category..."
+          class="w-full pl-16 pr-4 py-3.5 text-sm sm:text-base border-2 border-gray-100 rounded-xl focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-300 shadow-sm bg-gray-50/50 placeholder:text-gray-400 font-medium truncate"
+          [attr.aria-describedby]="'searchHelp'"
+          role="searchbox"
+          aria-label="Search products by name, description, or category"
+          style="outline: none !important; -webkit-tap-highlight-color: transparent;"
+        />
+
+      </div>
+
+      <!-- Modern Search Help Text -->
+      <div class="text-center mt-4">
+        <p id="searchHelp" class="text-gray-500 text-sm font-medium inline-flex items-center space-x-2 bg-gray-50 px-4 py-2 rounded-full">
+          <svg class="w-4 h-4 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Type to search across product names, descriptions, and categories</span>
+        </p>
+      </div>
+    </div>
+
+    <!-- Modern Compact Filters Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8" role="group" aria-label="Product filters">
+      <!-- Category Filter -->
+      <div class="space-y-2">
+        <label for="categorySelect" class="flex items-center space-x-2 text-sm font-semibold text-gray-700">
+          <div class="p-2 bg-blue-50 rounded-lg">
+            <svg class="w-4 h-4 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+            </svg>
+          </div>
+          Category
+        </label>
+        <div class="relative">
+          <select
+            id="categorySelect"
+            [(ngModel)]="filterState().category"
+            (change)="onCategoryChange($event)"
+            [class]="getSelectCategoryClasses()"
+            [disabled]="categoriesLoading()"
+            class="w-full px-3 py-2.5 border-2 border-gray-100 rounded-lg focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-300 appearance-none bg-white shadow-sm font-medium text-gray-700 text-sm"
+            aria-describedby="categoryHelp"
+            role="combobox"
+            [attr.aria-label]="'Filter products by category. Currently selected: ' + (filterState().category === 'all' ? 'All Categories' : filterState().category)"
+            [attr.aria-disabled]="categoriesLoading()"
+            style="outline: none !important; -webkit-tap-highlight-color: transparent;">
+            <option value="all">All Categories</option>
+            @for (category of copyCategories(); track category) {
+              <option [value]="category">{{ category | titlecase }}</option>
+            }
+          </select>
+          <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+            <svg class="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+        </div>
+        <p id="categoryHelp" class="text-xs text-gray-500 mt-2 font-medium">
+          Filter by product category
+        </p>
+
+        <!-- Category Error Display -->
+        @if (categoriesError()) {
+          <div class="text-red-600 text-xs font-medium mt-1 flex items-center space-x-1" role="alert" aria-live="assertive">
+            <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.34 16.5c-.77.833.192 2.5 1.732 2.5z" />
+            </svg>
+            <span>{{ categoriesError() }}</span>
+          </div>
+        }
+      </div>
+
+      <!-- Price Range Filter -->
+      <div class="space-y-2">
+        <label class="flex items-center space-x-2 text-sm font-semibold text-gray-700">
+          <div class="p-2 bg-green-50 rounded-lg">
+            <svg class="w-4 h-4 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
+            </svg>
+          </div>
+          Price Range
+        </label>
+        <div class="grid grid-cols-2 gap-2">
+          <input
+            type="number"
+            placeholder="Min"
+            [value]="minPriceValue()"
+            (input)="onPriceRangeChange('min', ($any($event.target).value))"
+            class="w-full px-3 py-2.5 border-2 border-gray-100 rounded-lg focus:outline-none focus:ring-4 focus:ring-green-100 focus:border-green-300 text-sm font-medium bg-white shadow-sm"
+            aria-label="Minimum price filter"
+            style="outline: none !important; -webkit-tap-highlight-color: transparent;"
+          />
+          <input
+            type="number"
+            placeholder="Max"
+            [value]="maxPriceValue()"
+            (input)="onPriceRangeChange('max', ($any($event.target).value))"
+            class="w-full px-2 py-2.5 border-2 border-gray-100 rounded-lg focus:outline-none focus:ring-4 focus:ring-green-100 focus:border-green-300 text-sm font-medium bg-white shadow-sm"
+            aria-label="Maximum price filter"
+            style="outline: none !important; -webkit-tap-highlight-color: transparent;"
+          />
+        </div>
+        <p class="text-xs text-gray-500 mt-2 font-medium">Set price range</p>
+      </div>
+
+      <!-- Popularity Sorting -->
+      <div class="space-y-2">
+        <label class="flex items-center space-x-2 text-sm font-semibold text-gray-700">
+          <div class="p-2 bg-purple-50 rounded-lg">
+            <svg class="w-4 h-4 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+            </svg>
+          </div>
+          Sort Order by Popularity
+        </label>
+        <button
+          (click)="onSortOrderChange()"
+          (keydown.enter)="onSortOrderChange()"
+          (keydown.space)="onSortOrderChange(); $event.preventDefault()"
+          class="w-full px-3 py-2.5 border-2 border-purple-100 rounded-lg focus:outline-none focus:ring-4 focus:ring-purple-100 focus:border-purple-300 bg-purple-50 hover:bg-purple-100 shadow-sm font-medium text-purple-700 text-sm flex items-center justify-center space-x-2 cursor-pointer transition-colors h-[42px]"
+          [attr.aria-label]="'Sort ' + (sortOrderValue() === 'asc' ? 'descending' : 'ascending')"
+          title="Click to toggle sort order"
+          role="button"
+          tabindex="0"
+          style="outline: none !important; -webkit-tap-highlight-color: transparent;">
+          <span class="text-base" role="img" aria-label="Sort direction indicator">{{ sortOrderValue() === 'asc' ? '↗️' : '↘️' }}</span>
+          <span class="text-xs">{{ sortOrderValue() === 'asc' ? 'Ascending' : 'Descending' }}</span>
+        </button>
+        <p class="text-xs text-gray-500 mt-2 font-medium">Click to toggle sort order</p>
+      </div>
+
+    </div>
+
+    <!-- Modern Clear Filters Button -->
+    <div class="flex justify-center mt-8">
+      <button
+        (click)="clearFilters()"
+        (keydown.enter)="clearFilters()"
+        (keydown.space)="clearFilters(); $event.preventDefault()"
+        class="px-6 py-3 text-white bg-blue-600 hover:bg-blue-700 rounded-xl font-semibold shadow-lg focus:outline-none focus:ring-4 focus:ring-blue-300 focus:ring-offset-2"
+        aria-label="Clear all filters"
+        role="button"
+        tabindex="0"
+        style="outline: none !important; -webkit-tap-highlight-color: transparent;">
+        <svg class="w-4 h-4 inline mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+        </svg>
+        Clear All Filters
+      </button>
+    </div>
+  </div>
+
+  <!-- Simple Results Summary -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 lg:p-6" role="status" aria-live="polite">
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between text-sm text-gray-600 space-y-2 lg:space-y-0">
+      <div class="flex items-center space-x-4">
+        <div class="flex items-center space-x-2">
+          <svg class="w-5 h-5 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+          </svg>
+          <span class="font-medium">Showing {{ productsLoaded().length }} of {{ products().length }} products</span>
+        </div>
+        @if (filterState().searchTerm || filterState().category !== 'all') {
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800" role="status" aria-label="Filters are currently applied">
+            🔍 Filtered
+          </span>
+        }
+      </div>
+      @if (filterState().searchTerm) {
+        <div class="flex items-center space-x-2 text-blue-600">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <span class="font-medium">Search results for: "<strong>{{ filterState().searchTerm }}</strong>"</span>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Loading State with Spinner -->
+  @if (isLoading()) {
+    <div class="flex flex-col items-center justify-center py-20" role="status" aria-live="polite" aria-label="Loading products">
+      <div class="w-16 h-16 border-4 border-gray-200 border-t-blue-600 rounded-full animate-spin" aria-hidden="true"></div>
+      <div class="mt-6 text-center">
+        <h3 class="text-xl font-semibold text-gray-900 mb-2">Loading Products</h3>
+        <p class="text-gray-600">Please wait...</p>
+      </div>
+    </div>
+  }
+
+  <!-- Simple Error State -->
+  @if (error()) {
+    <div class="bg-red-50 border border-red-200 rounded-lg p-6 text-center" role="alert" aria-live="assertive">
+      <div class="flex items-center justify-center space-x-3 mb-4">
+        <svg class="w-6 h-6 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.34 16.5c-.77.833.192 2.5 1.732 2.5z" />
+        </svg>
+        <h3 class="text-lg font-semibold text-red-800">Error loading products</h3>
+      </div>
+      <p class="text-red-600 mb-4">{{ error() }}</p>
+      <button
+        (click)="ngOnInit()"
+        (keydown.enter)="ngOnInit()"
+        (keydown.space)="ngOnInit(); $event.preventDefault()"
+        class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 font-medium"
+        role="button"
+        tabindex="0"
+        aria-label="Try to load products again">
+        Try Again
+      </button>
+    </div>
+  }
+
+  <!-- Products Grid -->
+  @if (!isLoading() && !error() && productsLoaded().length > 0) {
+    <!-- Keyboard Navigation Instructions -->
+    <div class="mb-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+      <div class="flex items-center space-x-2 text-blue-800">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span class="text-sm font-medium">
+          <strong>Keyboard Navigation:</strong> Click on the product grid below, then use
+          <kbd class="px-2 py-1 bg-blue-100 border border-blue-300 rounded text-xs">←</kbd> and
+          <kbd class="px-2 py-1 bg-blue-100 border border-blue-300 rounded text-xs">→</kbd>
+          arrow keys to navigate products. Press <kbd class="px-2 py-1 bg-blue-100 border border-blue-300 rounded text-xs">Space</kbd> to show product dialog, <kbd class="px-2 py-1 bg-blue-100 border border-blue-300 rounded text-xs">Enter</kbd> to go to next product. Press <kbd class="px-2 py-1 bg-blue-100 border border-blue-300 rounded text-xs">Esc</kbd> to close any open dialog.
+        </span>
+      </div>
+    </div>
+
+    <div
+      #productGrid
+      class="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6 product-grid"
+      role="grid"
+      aria-label="Products grid"
+      (keydown)="onProductGridKeyDown($event)"
+      (blur)="onProductGridBlur()"
+      tabindex="0"
+      style="outline: none !important; -webkit-tap-highlight-color: transparent;"
+      [attr.aria-rowcount]="productsLoaded().length"
+      [attr.aria-colcount]="4">
+      @for (product of productsLoaded(); track trackByProductId($index, product); let i = $index) {
+        <div
+          role="gridcell"
+          [attr.aria-rowindex]="i + 1"
+          [attr.aria-colindex]="1"
+          [attr.data-product-index]="i"
+          [tabindex]="i === 0 ? 0 : -1"
+          class="focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 active:outline-none rounded-lg cursor-pointer"
+          [attr.aria-label]="'Product ' + (i + 1) + ' of ' + productsLoaded().length + ': ' + product.title"
+          (click)="onProductClick(i)"
+          (keydown.enter)="onProductClick(i)"
+          (keydown.space)="onProductClick(i); $event.preventDefault()"
+          style="outline: none !important; -webkit-tap-highlight-color: transparent;">
+          <app-product-card
+            [product]="product"
+          ></app-product-card>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Simple No Results State -->
+  @if (!isLoading() && !error() && productsLoaded().length === 0) {
+    <div class="text-center py-16" role="status" aria-label="No products found">
+      <div class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
+        <svg class="w-12 h-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+      </div>
+
+      <h3 class="text-2xl font-semibold text-gray-900 mb-3">No products found</h3>
+      <p class="text-gray-600 mb-6 max-w-lg mx-auto">
+        @if (filterState().searchTerm || filterState().category !== 'all') {
+          Try adjusting your filters or search terms to find what you're looking for.
+        } @else {
+          We're currently updating our product catalog. Please check back soon!
+        }
+      </p>
+    </div>
+  }
+</div>

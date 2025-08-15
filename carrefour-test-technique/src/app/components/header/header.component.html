@@ -1,0 +1,28 @@
+<header class="bg-white shadow-md sticky top-0 z-50" role="banner" aria-label="Main navigation">
+  <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+    <div class="flex items-center space-x-2">
+      <div class="text-2xl" role="img" aria-label="Shopping bag emoji">🛍️</div>
+      <h1 class="text-xl font-bold text-gray-800">
+        <a href="#"
+          class="hover:text-blue-600 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 rounded px-1"
+          tabindex="0" role="link" aria-label="FakeStore - Return to homepage">
+          FakeStore
+        </a>
+      </h1>
+    </div>
+    <button (click)="toggleCart()"
+      class="relative bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition-colors duration-200 flex items-center space-x-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-300 focus:ring-offset-2"
+      role="button" tabindex="0"
+      [attr.aria-label]="'Shopping cart with ' + cartItemCount() + ' items. Click to toggle cart'">
+      <span role="img" aria-label="Shopping cart icon">🛒</span>
+      <span>Cart</span>
+      @if(cartItemCount() > 0) {
+      <span
+        class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center animate-pulse"
+        role="status" [attr.aria-label]="'Cart contains ' + cartItemCount() + ' items'">
+        {{ cartItemCount() }}
+      </span>
+      }
+    </button>
+  </div>
+</header>

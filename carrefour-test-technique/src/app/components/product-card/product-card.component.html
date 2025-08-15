@@ -1,0 +1,149 @@
+<div class="bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow duration-200 overflow-hidden group focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 active:outline-none"
+     role="article"
+     tabindex="0"
+     [attr.aria-label]="'Product: ' + product.title + ', Price: $' + (product.price | number:'1.2-2') + ', Rating: ' + product.rating.rate + ' out of 5 stars'"
+>
+  <!-- Product Image -->
+  <div class="relative overflow-hidden bg-gray-50 h-48">
+    <img [src]="product.image" [alt]="'Product image for ' + product.title"
+      class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-200" loading="eager">
+
+    <!-- Rating Badge -->
+    <div
+      class="absolute top-2 right-2 bg-white rounded-full px-2 py-1 text-xs font-semibold flex items-center space-x-1 shadow-sm"
+      role="status"
+      [attr.aria-label]="'Rating: ' + product.rating.rate + ' out of 5 stars with ' + product.rating.count + ' reviews'">
+      <span role="img" aria-label="Star rating">⭐</span>
+      <span>{{ product.rating.rate }}</span>
+      <span class="text-gray-500">({{ product.rating.count }})</span>
+    </div>
+    <button
+      class="absolute top-2 left-2 bg-white rounded-full px-2 py-1 text-xs font-semibold flex items-center space-x-1 shadow-sm hover:bg-gray-100 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+      (click)="openDialog()"
+      role="button"
+      tabindex="0"
+      [attr.aria-label]="'View detailed information for ' + product.title">
+      <span role="img" aria-label="View details icon">👁️</span>
+    </button>
+  </div>
+
+  <!-- Product Info -->
+  <div class="p-4 space-y-3">
+    <div>
+      <h3 class="font-semibold text-gray-800 line-clamp-1 text-sm leading-tight">
+        {{ product.title }}
+      </h3>
+      <p class="text-xs text-gray-500 capitalize mt-1" [attr.aria-label]="'Category: ' + product.category">{{ product.category }}</p>
+    </div>
+
+    <p class="text-gray-600 text-sm line-clamp-2">{{ product.description }}</p>
+
+    <!-- Price and Action -->
+    <div class="flex items-center justify-between pt-2">
+      <div class="text-xl font-bold text-green-600" [attr.aria-label]="'Price: $' + (product.price | number:'1.2-2')">
+        ${{ product.price | number:'1.2-2' }}
+      </div>
+
+      <button (click)="addToCart()"
+        (keydown.enter)="addToCart()"
+        (keydown.Space)="addToCart(); $event.preventDefault()"
+        class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 ml-2 rounded-lg text-sm font-medium transition-colors duration-200 flex items-center hover:scale-105 h-10 min-w-0 max-w-full cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-300 focus:ring-offset-2"
+        role="button"
+        tabindex="0"
+        [attr.aria-label]="'Add ' + product.title + ' to shopping cart'">
+        <span class="flex-shrink-0 mr-2" role="img" aria-label="Shopping cart icon">🛒</span>
+        <span class="truncate">Add to Cart</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+@if(displayDialog()) {
+<div class="fixed inset-0 bg-gray-500/50 z-50 flex items-center justify-center p-4"
+     (click)="onBackdropClick()"
+     role="dialog"
+     aria-modal="true"
+     [attr.aria-label]="'Product details for ' + product.title"
+     [attr.aria-describedby]="'dialog-title'"
+     tabindex="-1">
+  <!-- Dialog Container -->
+  <div #dialogContainer
+    class="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+    (click)="$event.stopPropagation()"
+    role="document"
+    tabindex="0">
+    <!-- Header -->
+    <div class="flex justify-between items-center p-6 border-b border-gray-200">
+      <h2 class="text-xl font-semibold text-gray-900" id="dialog-title">Product Details</h2>
+      <button (click)="closeDialog()"
+        (keydown.enter)="closeDialog()"
+        (keydown.Space)="closeDialog(); $event.preventDefault()"
+        class="text-gray-400 hover:text-gray-600 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 rounded p-1"
+        role="button"
+        tabindex="0"
+        aria-label="Close product details dialog">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Content -->
+    <div class="p-6">
+      <!-- Product Image and Basic Info -->
+      <div class="flex flex-col md:flex-row gap-6 mb-6">
+        <!-- Image -->
+        <div class="flex-shrink-0">
+          <img [src]="product.image" [alt]="'Product image for ' + product.title"
+            class="w-full md:w-64 h-64 object-contain bg-gray-50 rounded-lg" loading="eager" />
+        </div>
+
+        <!-- Basic Info -->
+        <div class="flex-1">
+          <h3 class="text-2xl font-bold text-gray-900 mb-3">{{ product.title }}</h3>
+
+          <!-- Price -->
+          <div class="mb-4">
+            <span class="text-3xl font-bold text-green-600" [attr.aria-label]="'Price: $' + (product.price | number: '1.2-2')">${{ product.price | number: '1.2-2' }}</span>
+          </div>
+
+          <!-- Category -->
+          <div class="mb-4">
+            <span class="inline-block bg-blue-100 text-blue-800 text-sm font-medium px-3 py-1 rounded-full" [attr.aria-label]="'Category: ' + product.category">
+              {{ product.category | titlecase }}
+            </span>
+          </div>
+
+          <!-- Rating -->
+          <div class="flex items-center gap-2 mb-4" [attr.aria-label]="'Rating: ' + product.rating.rate + ' out of 5 stars with ' + product.rating.count + ' reviews'">
+            <span role="img" aria-label="Star rating">⭐</span>
+            <span class="text-sm text-gray-600">
+              {{ product.rating.rate }}/5 ({{ product.rating.count }} reviews)
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="mb-6">
+        <h4 class="text-lg font-semibold text-gray-900 mb-3">Description</h4>
+        <p class="text-gray-700 leading-relaxed">{{ product.description }}</p>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-col sm:flex-row gap-3">
+        <button
+          class="flex-1 bg-blue-600 text-white py-3 px-6 rounded-lg hover:bg-blue-700 transition-colors font-medium focus:outline-none focus:ring-2 focus:ring-blue-300 focus:ring-offset-2"
+          (click)="addToCart()"
+          (keydown.enter)="addToCart()"
+          (keydown.Space)="addToCart(); $event.preventDefault()"
+          role="button"
+          tabindex="0"
+          [attr.aria-label]="'Add ' + product.title + ' to shopping cart'">
+          <span role="img" aria-label="Shopping cart icon">🛒</span> Add to Cart
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+}
